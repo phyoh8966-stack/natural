@@ -52,10 +52,9 @@ function InvitationExperience() {
           <BlessingMessage />
           <LoveNote />
           <Footer />
+          <MusicPlayer active={opened} />
         </>
       )}
-
-      <MusicPlayer active={opened} />
     </main>
   );
 }

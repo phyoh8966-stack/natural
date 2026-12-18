@@ -61,7 +61,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
 
     fallbackTimerRef.current = setTimeout(() => {
       finishIntro();
-    }, 6000);
+    }, 9000);
   };
 
   const handleSkip = (e: React.MouseEvent) => {
@@ -70,7 +70,8 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
     finishIntro();
   };
 
-  const videoSrc = isMobile ? "/hero.mp4#t=0.01" : "/hero-desktop.mp4#t=0.01";
+  const videoSrc = isMobile ? "/hero.mp4" : "/hero-desktop-1.mp4";
+  const coverSrc = isMobile ? "/cover-mobile.jpg" : "/cover-desktop.jpg";
 
   return (
     <section
@@ -92,7 +93,16 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         className="absolute inset-0 z-0 h-full w-full object-cover object-center"
       />
 
-      {/* 2. Tap to Open button */}
+      {/* 2. Clean closed-envelope cover shown before tapping */}
+      {!isPlaying && !hasEnded && (
+        <img
+          src={coverSrc}
+          alt="Wedding Invitation Envelope"
+          className="absolute inset-0 z-[1] h-full w-full object-cover object-center"
+        />
+      )}
+
+      {/* 3. Tap to Open button */}
       {!isPlaying && !hasEnded && (
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.94 }}
@@ -123,51 +133,66 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         </motion.div>
       )}
 
-      {/* 3. Couple names (Luxury Calligraphy Style) */}
+      {/* 4. Couple names (Handwriting / Typewriter Reveal Animation) */}
       {hasEnded && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, ease: LUXURY_EASE }}
-          className="relative z-10 mx-auto flex max-w-xl flex-col items-center justify-center rounded-2xl border border-[#FAF6EE]/35 bg-[#FAF6EE]/15 px-6 py-6 text-center backdrop-blur-[1px] md:px-10 md:py-8"
-        >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#FAF6EE] drop-shadow-[0_2px_8px_rgba(20,15,10,0.6)] sm:text-xs">
+        <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center justify-center px-6 py-6 text-center md:px-10 md:py-8">
+          <motion.p
+            initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0 }}
+            animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+            transition={{ duration: 1.1, delay: 0.1, ease: "easeInOut" }}
+            className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#7A634A] sm:text-xs"
+          >
             {t("WEDDING INVITATION OF", "မင်္ဂလာဖိတ်ကြားလွှာ")}
-          </p>
+          </motion.p>
 
-            <h1
+          <motion.h1
+            initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.4 }}
+            animate={{ clipPath: "inset(0 -10% 0 0)", opacity: 1 }}
+            transition={{ duration: 1.9, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
             style={{
               fontFamily: "'Pinyon Script', 'Monsieur La Doulaise', cursive",
-              textShadow: "0 2px 12px rgba(20, 15, 10, 0.75), 0 4px 24px rgba(0, 0, 0, 0.45)",
+              textShadow: "0 2px 16px rgba(255, 255, 255, 0.75)",
             }}
-            className="mt-3 text-[42px] font-normal leading-tight text-[#FAF6EE] sm:text-5xl md:text-[62px]"
+            className="mt-4 whitespace-nowrap px-4 text-[42px] font-normal leading-tight text-[#3E2E22] sm:text-5xl md:text-[66px]"
           >
             Aung Phyo Kyaw
-          </h1>
+          </motion.h1>
 
-          <span
+          <motion.span
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 2.1, ease: LUXURY_EASE }}
             style={{
               fontFamily: "'Pinyon Script', cursive",
-              textShadow: "0 2px 10px rgba(20, 15, 10, 0.7)",
             }}
-            className="my-0.5 text-2xl text-[#E8D5B5] sm:text-3xl md:text-[34px]"
+            className="my-1 text-2xl text-[#9C7E4F] sm:text-3xl md:text-[36px]"
           >
             &amp;
-          </span>
+          </motion.span>
 
-          <h1
+          <motion.h1
+            initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.4 }}
+            animate={{ clipPath: "inset(0 -10% 0 0)", opacity: 1 }}
+            transition={{ duration: 1.7, delay: 2.5, ease: [0.4, 0, 0.2, 1] }}
             style={{
               fontFamily: "'Pinyon Script', 'Monsieur La Doulaise', cursive",
-              textShadow: "0 2px 12px rgba(20, 15, 10, 0.75), 0 4px 24px rgba(0, 0, 0, 0.45)",
+              textShadow: "0 2px 16px rgba(255, 255, 255, 0.75)",
             }}
-            className="text-[42px] font-normal leading-tight text-[#FAF6EE] sm:text-5xl md:text-[62px]"
+            className="whitespace-nowrap px-4 text-[42px] font-normal leading-tight text-[#3E2E22] sm:text-5xl md:text-[66px]"
           >
             Su Thandar
-          </h1>
-        </motion.div>
+          </motion.h1>
+
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 1.0, delay: 3.9, ease: LUXURY_EASE }}
+            className="mt-5 h-[1px] w-24 origin-center bg-gradient-to-r from-transparent via-[#9C7E4F]/75 to-transparent"
+          />
+        </div>
       )}
 
-      {/* 4. SKIP button */}
+      {/* 5. SKIP button */}
       {isPlaying && !hasEnded && (
         <button
           type="button"
@@ -178,19 +203,27 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         </button>
       )}
 
-      {/* 5. SCROLL cue */}
+      {/* 6. SCROLL cue */}
       {hasEnded && (
         <motion.a
           initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: LUXURY_EASE }}
+          animate={{ opacity: 1, y: [0, 5, 0] }}
+          transition={{
+            opacity: { duration: 0.9, delay: 4.3 },
+            y: {
+              duration: 2.2,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 5.2,
+            },
+          }}
           href="#countdown"
-          className="absolute bottom-8 z-10 mx-auto flex flex-col items-center gap-2 text-[#FAF6EE] drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] transition hover:opacity-80"
+          className="absolute bottom-8 z-10 mx-auto flex flex-col items-center gap-2 text-[#6B5743] transition hover:opacity-75"
         >
           <span className="text-[9px] font-medium uppercase tracking-[0.34em]">
             {t("SCROLL", "အောက်သို့")}
           </span>
-          <span className="h-7 w-[1px] bg-[#D4AF37]/85" />
+          <span className="h-7 w-[1px] bg-[#9C7E4F]/85" />
         </motion.a>
       )}
     </section>

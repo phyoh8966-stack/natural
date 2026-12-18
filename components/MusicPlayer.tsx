@@ -1,297 +1,276 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface MusicPlayerProps {
+  songTitle?: string;
   active?: boolean;
 }
 
-const MUSIC_SRC = "/music.mp3";
-const SONG_TITLE = "PERFECT";
+// Copyright-free Romantic Wedding Piano Chord Progression (C - G - Am - F arpeggio)
+const CHORDS: number[][] = [
+  [261.63, 329.63, 392.0, 523.25], // C major
+  [196.0, 246.94, 293.66, 392.0],  // G major
+  [220.0, 261.63, 329.63, 440.0],  // A minor
+  [174.61, 220.0, 261.63, 349.23], // F major
+];
 
-export function MusicPlayer({ active = false }: MusicPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+const FLOATING_NOTES = [
+  { symbol: "♪", x: -6, delay: 0, duration: 2.2 },
+  { symbol: "♫", x: 10, delay: 0.7, duration: 2.5 },
+  { symbol: "♪", x: 22, delay: 1.4, duration: 2.1 },
+];
+
+export function MusicPlayer({
+  songTitle = "PIANO",
+  active = false,
+}: MusicPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [activeKey, setActiveKey] = useState<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const loopTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stepRef = useRef(0);
 
-  // အပြင်ဘက် "Open Invitation" ခလုတ်နှိပ်သည့် Event နှင့် ချိတ်ဆက်ဖွင့်ပေးခြင်း
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
+  const playNote = (freq: number) => {
+    const ctx = audioCtxRef.current;
+    if (!ctx || ctx.state !== "running") return;
 
-    audio.volume = 0.65;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
-    const handleDirectPlay = () => {
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
-    };
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now);
 
-    window.addEventListener("play-wedding-music", handleDirectPlay);
-    return () => {
-      window.removeEventListener("play-wedding-music", handleDirectPlay);
-    };
-  }, []);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
 
-  // စာအိတ်ပွင့်သည်နှင့် (active = true) သီချင်းစဖွင့်ခြင်း + Mobile Touch Unlock
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !active) return;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
 
-    audio.volume = 0.65;
+    osc.start(now);
+    osc.stop(now + 1.85);
+  };
 
-    const removeUnlockListeners = () => {
-      window.removeEventListener("pointerdown", unlockOnTouch);
-      window.removeEventListener("touchstart", unlockOnTouch);
-      window.removeEventListener("keydown", unlockOnTouch);
-    };
+  const ensureAudioContext = async () => {
+    if (typeof window === "undefined") return null;
 
-    const unlockOnTouch = () => {
-      if (audio.paused) {
-        audio
-          .play()
-          .then(() => {
-            setIsPlaying(true);
-            removeUnlockListeners();
-          })
-          .catch(() => {});
-      } else {
-        removeUnlockListeners();
-      }
-    };
-
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          setIsPlaying(true);
-          removeUnlockListeners();
-        })
-        .catch(() => {
-          setIsPlaying(false);
-          window.addEventListener("pointerdown", unlockOnTouch, { passive: true });
-          window.addEventListener("touchstart", unlockOnTouch, { passive: true });
-          window.addEventListener("keydown", unlockOnTouch);
-        });
+    if (!audioCtxRef.current) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      audioCtxRef.current = new AudioCtx();
     }
 
-    return () => {
-      removeUnlockListeners();
+    if (audioCtxRef.current.state === "suspended") {
+      try {
+        await audioCtxRef.current.resume();
+      } catch {
+        // Ignore resume errors before user interaction
+      }
+    }
+
+    return audioCtxRef.current;
+  };
+
+  const startMusic = async () => {
+    const ctx = await ensureAudioContext();
+    if (!ctx) return;
+
+    if (loopTimerRef.current) return;
+
+    setIsPlaying(true);
+
+    const playStep = () => {
+      const chordIndex = Math.floor(stepRef.current / 4) % CHORDS.length;
+      const noteIndex = stepRef.current % 4;
+      const freq = CHORDS[chordIndex][noteIndex];
+      playNote(freq);
+      setActiveKey(noteIndex % 6);
+      stepRef.current += 1;
     };
-  }, [active]);
 
-  const toggleMusic = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
+    playStep();
+    loopTimerRef.current = setInterval(playStep, 650);
+  };
 
+  const stopMusic = () => {
+    if (loopTimerRef.current) {
+      clearInterval(loopTimerRef.current);
+      loopTimerRef.current = null;
+    }
+    setActiveKey(null);
+    setIsPlaying(false);
+  };
+
+  const togglePlay = () => {
     if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
+      stopMusic();
     } else {
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
+      startMusic();
     }
   };
 
+  useEffect(() => {
+    const unlockOnClick = () => {
+      if (audioCtxRef.current && audioCtxRef.current.state === "suspended") {
+        audioCtxRef.current.resume().catch(() => {});
+      }
+    };
+
+    window.addEventListener("click", unlockOnClick, { once: true });
+    window.addEventListener("touchstart", unlockOnClick, { once: true });
+
+    const handlePlayEvent = () => startMusic();
+    window.addEventListener("play-wedding-music", handlePlayEvent);
+
+    return () => {
+      window.removeEventListener("click", unlockOnClick);
+      window.removeEventListener("touchstart", unlockOnClick);
+      window.removeEventListener("play-wedding-music", handlePlayEvent);
+      stopMusic();
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (active && !isPlaying) {
+      startMusic();
+    }
+  }, [active]);
+
+  const whiteKeys = [0, 1, 2, 3, 4, 5];
+
   return (
-    <>
-      <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" playsInline />
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed bottom-4 right-4 z-50 flex items-center gap-2 sm:bottom-5 sm:right-5"
+    >
+      {/* Compact Label Pill with Equalizer Dot */}
+      <motion.button
+        type="button"
+        onClick={togglePlay}
+        whileTap={{ scale: 0.96 }}
+        className="flex items-center gap-1.5 rounded-full border border-[#D8C7A8] bg-[#FAF6EE]/92 px-3 py-1.5 text-[8px] font-medium uppercase tracking-[0.18em] text-[#3E2E22] shadow-[0_4px_14px_rgba(62,46,34,0.1)] backdrop-blur-sm transition hover:bg-[#FAF6EE] sm:text-[9px]"
+      >
+        {isPlaying && (
+          <span className="flex h-2.5 items-end gap-[1.5px]">
+            {[0, 0.2, 0.4].map((delay, i) => (
+              <motion.span
+                key={i}
+                animate={{ height: ["30%", "100%", "40%"] }}
+                transition={{
+                  duration: 0.8,
+                  repeat: Infinity,
+                  repeatType: "reverse",
+                  delay,
+                }}
+                className="w-[1.5px] rounded-full bg-[#9C7E4F]"
+              />
+            ))}
+          </span>
+        )}
 
-      {active && (
-        <motion.button
-          type="button"
-          onClick={toggleMusic}
-          initial={{ opacity: 0, y: 18, scale: 0.94 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          whileHover={{ scale: 1.03, y: -1 }}
-          whileTap={{ scale: 0.96 }}
-          transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          aria-label={isPlaying ? "Pause background music" : "Play background music"}
-          className={`group fixed right-3 bottom-3 z-[70] flex items-center gap-2 rounded-full border py-1.5 pr-3 pl-2.5 shadow-[0_10px_24px_rgba(30,59,47,0.18)] backdrop-blur-md transition-colors duration-300 focus:outline-none sm:right-6 sm:bottom-6 sm:gap-3 sm:py-2 sm:pr-5 sm:pl-3.5 sm:shadow-[0_14px_34px_rgba(30,59,47,0.18)] ${
-            isPlaying
-              ? "border-[#C6A25A] bg-[#1E3B2F]/95 text-[#FAF6EE]"
-              : "border-[#C6A25A]/80 bg-[#FFFDF9]/92 text-[#1E3B2F] hover:border-[#1E3B2F]/60 hover:bg-[#FFFDF9]"
-          }`}
-        >
-          {/* ဘယ်ဘက် ကုန်တင်ကား SVG */}
-          <div className="relative flex h-7 w-11 shrink-0 items-center justify-center sm:h-9 sm:w-14">
-            <AnimatePresence>
-              {isPlaying && (
-                <>
-                  <motion.span
-                    initial={{ opacity: 0, y: 2, x: -2, scale: 0.7 }}
-                    animate={{ opacity: [0, 1, 0], y: -14, x: -5, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{
-                      duration: 1.8,
-                      repeat: Infinity,
-                      ease: "easeOut",
-                    }}
-                    className="pointer-events-none absolute -top-1.5 left-2 text-[10px] font-bold text-[#E5C675] sm:text-xs"
-                  >
-                    ♪
-                  </motion.span>
-                  <motion.span
-                    initial={{ opacity: 0, y: 2, x: 2, scale: 0.7 }}
-                    animate={{ opacity: [0, 1, 0], y: -16, x: 5, scale: 1.05 }}
-                    exit={{ opacity: 0 }}
-                    transition={{
-                      duration: 2.1,
-                      delay: 0.7,
-                      repeat: Infinity,
-                      ease: "easeOut",
-                    }}
-                    className="pointer-events-none absolute -top-1.5 right-2 text-[10px] font-bold text-[#FFF3C4] sm:text-xs"
-                  >
-                    ♫
-                  </motion.span>
-                </>
-              )}
-            </AnimatePresence>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={isPlaying ? "playing" : "paused"}
+            initial={{ opacity: 0, y: 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -2 }}
+            transition={{ duration: 0.2 }}
+            className="whitespace-nowrap"
+          >
+            {isPlaying ? songTitle : "MUSIC"}
+          </motion.span>
+        </AnimatePresence>
+      </motion.button>
 
-            <motion.svg
-              animate={isPlaying ? { y: [0, -1, 0] } : { y: 0 }}
-              transition={{
-                duration: 0.7,
-                repeat: isPlaying ? Infinity : 0,
-                ease: "easeInOut",
-              }}
-              viewBox="0 0 64 28"
-              className="h-full w-full overflow-visible"
-              fill="none"
-            >
-              {isPlaying && (
-                <motion.polygon
-                  animate={{ opacity: [0.55, 0.9, 0.55] }}
-                  transition={{
-                    duration: 1.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
+      {/* Miniature Piano Widget + Floating Music Icons */}
+      <div className="relative">
+        {/* Floating music notes visible only when playing */}
+        <AnimatePresence>
+          {isPlaying && (
+            <div className="pointer-events-none absolute -top-2 left-2 z-30 h-10 w-10">
+              {FLOATING_NOTES.map((note, idx) => (
+                <motion.span
+                  key={idx}
+                  initial={{ opacity: 0, y: 8, x: note.x, scale: 0.7 }}
+                  animate={{
+                    opacity: [0, 1, 1, 0],
+                    y: [8, -14, -26, -34],
+                    x: [note.x, note.x - 4, note.x + 4, note.x],
+                    scale: [0.7, 1, 0.95, 0.75],
                   }}
-                  points="55,15 65,11 65,21 55,18"
-                  fill="#FFF3C4"
-                />
-              )}
+                  exit={{ opacity: 0 }}
+                  transition={{
+                    duration: note.duration,
+                    repeat: Infinity,
+                    delay: note.delay,
+                    ease: "easeOut",
+                  }}
+                  className="absolute bottom-0 left-0 text-xs font-semibold text-[#9C7E4F] drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]"
+                >
+                  {note.symbol}
+                </motion.span>
+              ))}
+            </div>
+          )}
+        </AnimatePresence>
 
-              <rect
-                x="5"
-                y="4"
-                width="34"
-                height="15"
-                rx="2"
-                fill={isPlaying ? "#244738" : "#1E3B2F"}
-                stroke={isPlaying ? "#E5C675" : "#C6A25A"}
-                strokeWidth="1.4"
-              />
-              <line
-                x1="8"
-                y1="11.5"
-                x2="36"
-                y2="11.5"
-                stroke={isPlaying ? "#E5C675" : "#C6A25A"}
-                strokeWidth="1.2"
-              />
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={
+            isPlaying ? "Close piano and stop music" : "Open piano and play music"
+          }
+          className="relative flex h-10 w-12 flex-col items-center justify-end overflow-hidden rounded-lg border border-[#8C7148] bg-[#3E2E22] p-1 shadow-[0_6px_18px_rgba(42,33,28,0.25)] transition hover:scale-105 active:scale-95"
+        >
+          <motion.div
+            initial={false}
+            animate={{
+              rotateX: isPlaying ? -65 : 0,
+              y: isPlaying ? -13 : 0,
+            }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "top center" }}
+            className="absolute inset-x-1 top-1 z-20 flex h-6 items-center justify-center rounded-t-md border border-[#9C7E4F]/60 bg-gradient-to-b from-[#4E3A2B] to-[#36271C] shadow-md"
+          >
+            <span className="h-[1px] w-5 bg-[#D8C7A8]/55" />
+          </motion.div>
 
-              <path
-                d="M41 7.5H48.5C50 7.5 51.2 8.3 52 9.6L55 13.5C55.6 14.3 56 15.3 56 16.4V18C56 18.6 55.5 19 54.8 19H41V7.5Z"
-                fill={isPlaying ? "#1B362A" : "#172F25"}
-                stroke={isPlaying ? "#E5C675" : "#C6A25A"}
-                strokeWidth="1.4"
-              />
-              <path
-                d="M45.5 9H48.4C49.3 9 50.1 9.5 50.6 10.3L52.6 13H45.5V9Z"
-                fill="#FAF6EE"
-                fillOpacity="0.9"
-              />
-
-              <circle
-                cx="55.2"
-                cy="16.2"
-                r="1.4"
-                fill={isPlaying ? "#FFFDF5" : "#C6A25A"}
-              />
-
-              <circle
-                cx="13"
-                cy="20"
-                r="3.4"
-                fill="#1A1613"
-                stroke={isPlaying ? "#E5C675" : "#C6A25A"}
-                strokeWidth="1.3"
-              />
-              <circle cx="13" cy="20" r="1.2" fill="#FAF6EE" />
-
-              <circle
-                cx="22"
-                cy="20"
-                r="3.4"
-                fill="#1A1613"
-                stroke={isPlaying ? "#E5C675" : "#C6A25A"}
-                strokeWidth="1.3"
-              />
-              <circle cx="22" cy="20" r="1.2" fill="#FAF6EE" />
-
-              <circle
-                cx="49"
-                cy="20"
-                r="3.4"
-                fill="#1A1613"
-                stroke={isPlaying ? "#E5C675" : "#C6A25A"}
-                strokeWidth="1.3"
-              />
-              <circle cx="49" cy="20" r="1.2" fill="#FAF6EE" />
-            </motion.svg>
+          <div className="relative z-10 flex h-5 w-full items-end gap-[1px] rounded-b-sm bg-[#2A1E16] p-[1px]">
+            {whiteKeys.map((keyIdx) => {
+              const isPressed = isPlaying && activeKey === keyIdx;
+              return (
+                <motion.div
+                  key={keyIdx}
+                  animate={{
+                    y: isPressed ? 1.5 : 0,
+                    backgroundColor: isPressed ? "#E8D5B5" : "#FAF6EE",
+                  }}
+                  transition={{ duration: 0.12 }}
+                  className="relative h-full flex-1 rounded-b-[1.5px]"
+                >
+                  {(keyIdx === 0 ||
+                    keyIdx === 1 ||
+                    keyIdx === 3 ||
+                    keyIdx === 4) && (
+                    <div className="absolute -right-[2px] top-0 z-10 h-3 w-[3px] rounded-b-[1px] bg-[#241A13]" />
+                  )}
+                </motion.div>
+              );
+            })}
           </div>
-
-          <span
-            className={`h-3.5 w-[1px] transition-colors sm:h-5 ${
-              isPlaying ? "bg-[#E5C675]/45" : "bg-[#D8C7A8]"
-            }`}
-          />
-
-          <div className="flex items-center gap-1.5 text-left sm:gap-2">
-            {isPlaying ? (
-              <>
-                <span className="flex h-2.5 items-end gap-[2px] sm:h-3">
-                  {[0, 1, 2].map((idx) => (
-                    <motion.span
-                      key={idx}
-                      animate={{
-                        height:
-                          idx === 1
-                            ? ["35%", "100%", "45%", "90%", "35%"]
-                            : ["80%", "30%", "95%", "40%", "80%"],
-                      }}
-                      transition={{
-                        duration: 1.1,
-                        delay: idx * 0.18,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                      className="w-[2px] rounded-full bg-[#E5C675]"
-                    />
-                  ))}
-                </span>
-                <span className="hidden text-[10px] font-semibold uppercase tracking-[0.26em] text-[#FAF6EE] sm:inline">
-                  {SONG_TITLE}
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="text-[9px] leading-none text-[#8E6E35] transition-transform group-hover:scale-125 sm:text-[8px]">
-                  ▶
-                </span>
-                <span className="hidden text-[10px] font-semibold uppercase tracking-[0.24em] text-[#5C4D3C] sm:inline">
-                  PLAY SONG
-                </span>
-              </>
-            )}
-          </div>
-        </motion.button>
-      )}
-    </>
+        </button>
+      </div>
+    </motion.div>
   );
 }
