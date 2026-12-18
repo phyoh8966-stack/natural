@@ -71,7 +71,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
   };
 
   const videoSrc = isMobile ? "/hero.mp4" : "/hero-desktop-1.mp4";
-  const coverSrc = isMobile ? "/cover-mobile.jpg" : "/cover-desktop.jpg";
+  const coverSrc = isMobile ? null : "/cover-desktop.jpg";
 
   return (
     <section
@@ -93,8 +93,8 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         className="absolute inset-0 z-0 h-full w-full object-cover object-center"
       />
 
-      {/* 2. Clean closed-envelope cover shown before tapping */}
-      {!isPlaying && !hasEnded && (
+      {/* 2. Clean closed-envelope cover shown before tapping (Desktop only) */}
+      {!isPlaying && !hasEnded && coverSrc && (
         <img
           src={coverSrc}
           alt="Wedding Invitation Envelope"
