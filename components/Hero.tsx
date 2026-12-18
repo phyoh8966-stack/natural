@@ -50,6 +50,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
     const video = videoRef.current;
     if (video) {
       video.currentTime = 0;
+      video.muted = true; // Keep intro video completely silent
       const playPromise = video.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
@@ -69,7 +70,6 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
     finishIntro();
   };
 
-  // ဖုန်းဆိုလျှင် hero.mp4 (9:16)၊ Laptop ဆိုလျှင် hero-desktop.mp4 (16:9) ကို ပြပါမည်
   const videoSrc = isMobile ? "/hero.mp4#t=0.01" : "/hero-desktop.mp4#t=0.01";
 
   return (
@@ -80,7 +80,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         !isPlaying && !hasEnded ? "cursor-pointer" : ""
       }`}
     >
-      {/* ၁။ ဖုန်းနှင့် Laptop အလိုက် အသီးသီး Screen အပြည့် (object-cover) ပြမည့် ဗီဒီယို */}
+      {/* 1. Background video (muted) */}
       <video
         key={videoSrc}
         ref={videoRef}
@@ -92,7 +92,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         className="absolute inset-0 z-0 h-full w-full object-cover object-center"
       />
 
-      {/* ၂။ Animated Tap to Open ခလုတ် */}
+      {/* 2. Tap to Open button */}
       {!isPlaying && !hasEnded && (
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.94 }}
@@ -123,48 +123,51 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         </motion.div>
       )}
 
-      {/* ၃။ ဗီဒီယိုပြီးမှ ပေါ်လာမည့် စုံတွဲအမည် (အလယ်တည့်တည့်) */}
+      {/* 3. Couple names (Luxury Calligraphy Style) */}
       {hasEnded && (
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.0, ease: LUXURY_EASE }}
-          className="relative z-10 mx-auto flex max-w-xl flex-col items-center justify-center text-center"
+          transition={{ duration: 1.2, ease: LUXURY_EASE }}
+          className="relative z-10 mx-auto flex max-w-xl flex-col items-center justify-center rounded-2xl border border-[#FAF6EE]/35 bg-[#FAF6EE]/15 px-6 py-6 text-center backdrop-blur-[1px] md:px-10 md:py-8"
         >
-          <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-[#2A211C] drop-shadow-[0_1px_10px_rgba(255,253,249,0.95)] sm:text-xs">
-            {t("Wedding invitation of", "မင်္ဂလာဖိတ်စာ")}
+          <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#FAF6EE] drop-shadow-[0_2px_8px_rgba(20,15,10,0.6)] sm:text-xs">
+            {t("WEDDING INVITATION OF", "မင်္ဂလာဖိတ်ကြားလွှာ")}
           </p>
-          <h1
+
+            <h1
             style={{
               fontFamily: "'Pinyon Script', 'Monsieur La Doulaise', cursive",
-              textShadow: "0 2px 16px rgba(255, 253, 249, 0.98)",
+              textShadow: "0 2px 12px rgba(20, 15, 10, 0.75), 0 4px 24px rgba(0, 0, 0, 0.45)",
             }}
-            className="mt-3 text-5xl font-normal leading-tight text-[#1E3B2F] sm:text-6xl md:text-7xl"
+            className="mt-3 text-[42px] font-normal leading-tight text-[#FAF6EE] sm:text-5xl md:text-[62px]"
           >
             Aung Phyo Kyaw
           </h1>
+
           <span
             style={{
               fontFamily: "'Pinyon Script', cursive",
-              textShadow: "0 2px 14px rgba(255, 253, 249, 0.98)",
+              textShadow: "0 2px 10px rgba(20, 15, 10, 0.7)",
             }}
-            className="my-1 text-3xl text-[#6E5A47] sm:text-4xl"
+            className="my-0.5 text-2xl text-[#E8D5B5] sm:text-3xl md:text-[34px]"
           >
             &amp;
           </span>
+
           <h1
             style={{
               fontFamily: "'Pinyon Script', 'Monsieur La Doulaise', cursive",
-              textShadow: "0 2px 16px rgba(255, 253, 249, 0.98)",
+              textShadow: "0 2px 12px rgba(20, 15, 10, 0.75), 0 4px 24px rgba(0, 0, 0, 0.45)",
             }}
-            className="text-5xl font-normal leading-tight text-[#1E3B2F] sm:text-6xl md:text-7xl"
+            className="text-[42px] font-normal leading-tight text-[#FAF6EE] sm:text-5xl md:text-[62px]"
           >
             Su Thandar
           </h1>
         </motion.div>
       )}
 
-      {/* ၄။ SKIP ခလုတ် */}
+      {/* 4. SKIP button */}
       {isPlaying && !hasEnded && (
         <button
           type="button"
@@ -175,19 +178,19 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         </button>
       )}
 
-      {/* ၅။ SCROLL Cue */}
+      {/* 5. SCROLL cue */}
       {hasEnded && (
         <motion.a
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: LUXURY_EASE }}
           href="#countdown"
-          className="absolute bottom-8 z-10 mx-auto flex flex-col items-center gap-2 text-[#FAF6EE] drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition hover:opacity-80"
+          className="absolute bottom-8 z-10 mx-auto flex flex-col items-center gap-2 text-[#FAF6EE] drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] transition hover:opacity-80"
         >
           <span className="text-[9px] font-medium uppercase tracking-[0.34em]">
             {t("SCROLL", "အောက်သို့")}
           </span>
-          <span className="h-7 w-[1px] bg-[#FAF6EE]/85" />
+          <span className="h-7 w-[1px] bg-[#D4AF37]/85" />
         </motion.a>
       )}
     </section>
