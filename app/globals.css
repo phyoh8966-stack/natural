@@ -1,0 +1,96 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Great+Vibes&family=Monsieur+La+Doulaise&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Padauk:wght@400;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  --champagne: #faf7f0;
+  --silk: #f3ece0;
+  --gold: #b8924a;
+  --gold-light: #ddc58e;
+  --green: #2e4a3e;
+  --green-light: #718574;
+  --ink: #2a211c;
+  --muted: #81776a;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --script: "Great Vibes", cursive;
+  --sans: "Plus Jakarta Sans", sans-serif;
+  --burmese: "Padauk", sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--champagne);
+  --color-foreground: var(--ink);
+  --font-sans: var(--sans);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--champagne);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.burmese {
+  font-family: var(--burmese);
+  line-height: 1.75;
+  letter-spacing: normal;
+}
+
+.language-toggle {
+  position: fixed;
+  z-index: 40;
+  top: 22px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border: 1px solid #b8924a55;
+  border-radius: 999px;
+  color: var(--green);
+  background: #faf7f0df;
+  backdrop-filter: blur(12px);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  box-shadow: 0 5px 24px #44351a0a;
+}
+
+.language-toggle span {
+  opacity: 0.38;
+}
+
+.language-toggle .is-active {
+  opacity: 1;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .language-toggle {
+    top: 14px;
+    right: 14px;
+    padding: 9px 12px;
+  }
+}
