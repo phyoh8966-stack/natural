@@ -60,62 +60,44 @@ export function InvitationCard() {
         </p>
       </motion.div>
 
-      {/* Compact Interactive Sealed Envelope */}
-      <motion.button
-        type="button"
-        onClick={() => setIsOpen(true)}
+      {/* Realistic Envelope Image Button */}
+      <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.96 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        whileHover={{ y: -6, scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.8, ease: LUXURY_EASE }}
-        className="group relative z-10 flex h-56 w-full max-w-md cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-[#D8C7A8] bg-gradient-to-br from-[#FFFDF9] via-[#FAF6EE] to-[#F1E8D6] shadow-[0_18px_45px_rgba(62,46,34,0.12)] sm:h-64"
+        className="relative z-10 flex w-full max-w-md flex-col items-center"
       >
-        {/* Envelope Flap Triangle Lines */}
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 400 240"
-          preserveAspectRatio="none"
-          fill="none"
+        <motion.button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          whileHover={{ y: -6, scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ duration: 0.4, ease: LUXURY_EASE }}
+          aria-label="Open Wedding Invitation"
+          className="group relative w-full overflow-hidden rounded-xl border border-[#DFD0B4]/80 bg-[#F5EFE2] shadow-[0_22px_50px_-10px_rgba(62,46,34,0.22),0_6px_16px_-4px_rgba(62,46,34,0.08)] focus:outline-none"
         >
-          <path
-            d="M0 0 L200 132 L400 0"
-            stroke="#C6A25A"
-            strokeOpacity="0.55"
-            strokeWidth="1.2"
+          <img
+            src="/envelope-invite.png"
+            alt="Wedding Invitation Envelope"
+            className="h-auto w-full scale-[1.12] object-cover object-center transition-transform duration-500 group-hover:scale-[1.15]"
           />
-          <path
-            d="M0 240 L165 110 M400 240 L235 110"
-            stroke="#D8C7A8"
-            strokeOpacity="0.6"
-            strokeWidth="1"
-          />
-        </svg>
+        </motion.button>
 
-        {/* Inner Dashed Border */}
-        <div className="pointer-events-none absolute inset-2.5 rounded-lg border border-dashed border-[#C6A25A]/45" />
-
-        {/* Gold Wax Seal Button */}
-        <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#D4B46A] bg-gradient-to-br from-[#B59254] via-[#9C7E4F] to-[#7A5E35] shadow-[0_8px_20px_rgba(62,46,34,0.28)] transition-transform duration-300 group-hover:scale-110 sm:h-18 sm:w-18">
-          <span
-            style={{
-              fontFamily: "'Pinyon Script', 'Monsieur La Doulaise', cursive",
-            }}
-            className="text-2xl leading-none text-[#FAF6EE] sm:text-3xl"
-          >
-            A&amp;S
+        {/* Prompt Text placed cleanly below the envelope image */}
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="mt-5 flex flex-col items-center text-center transition-opacity hover:opacity-75"
+        >
+          <span className="font-myanmar text-xs font-semibold tracking-wide text-[#3E2E22] sm:text-sm">
+            ဖိတ်စာအပြည့်အစုံ ဖွင့်ကြည့်ရန် နှိပ်ပါ
           </span>
-        </div>
-
-        {/* Prompt Text */}
-        <span className="font-myanmar relative z-10 mt-5 text-[11px] font-semibold tracking-wide text-[#3E2E22] transition-opacity group-hover:opacity-75 sm:text-xs">
-          ဖိတ်စာအပြည့်အစုံ ဖွင့်ကြည့်ရန် နှိပ်ပါ
-        </span>
-        <span className="relative z-10 mt-1 text-[9px] font-medium uppercase tracking-[0.26em] text-[#9C7E4F]">
-          TAP TO OPEN · 03 JAN 2027
-        </span>
-      </motion.button>
+          <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.26em] text-[#9C7E4F]">
+            TAP TO OPEN · 03 JAN 2027
+          </span>
+        </button>
+      </motion.div>
 
       {/* =========================================================
           POPUP MODAL — FULL WEDDING INVITATION DETAILS (SAMPLE)
