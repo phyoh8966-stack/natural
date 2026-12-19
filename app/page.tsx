@@ -13,6 +13,8 @@ import { Rsvp } from "@/components/Rsvp";
 import { Venue } from "@/components/Venue";
 import { WeddingGift } from "@/components/WeddingGift";
 import { Footer } from "@/components/Footer";
+import { FallingPetals } from "@/components/FallingPetals";
+
 
 function InvitationExperience({
   opened,
@@ -56,6 +58,7 @@ function InvitationExperience({
 
       {opened && (
         <>
+          <FallingPetals />
           <Countdown />
           <OurStory />
           <InvitationCard />

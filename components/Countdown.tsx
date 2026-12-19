@@ -59,32 +59,40 @@ export function Countdown() {
       max: 365,
       labelEn: "Days",
       labelMy: "ရက်",
-      staggerClass: "translate-y-0",
-      delay: 0.25,
+      staggerClass: "mt-0",
+      delay: 0.2,
+      sway: 1.8,
+      swayDuration: 4.4,
     },
     {
       value: current.hours,
       max: 24,
       labelEn: "Hours",
       labelMy: "နာရီ",
-      staggerClass: "translate-y-2 md:translate-y-3",
-      delay: 0.38,
+      staggerClass: "mt-3 md:mt-5",
+      delay: 0.32,
+      sway: -1.6,
+      swayDuration: 4.8,
     },
     {
       value: current.minutes,
       max: 60,
       labelEn: "Minutes",
       labelMy: "မိနစ်",
-      staggerClass: "translate-y-0.5 md:translate-y-1",
-      delay: 0.5,
+      staggerClass: "mt-1 md:mt-2",
+      delay: 0.44,
+      sway: 1.9,
+      swayDuration: 4.2,
     },
     {
       value: current.seconds,
       max: 60,
       labelEn: "Seconds",
       labelMy: "စက္ကန့်",
-      staggerClass: "translate-y-2.5 md:translate-y-4",
-      delay: 0.62,
+      staggerClass: "mt-4 md:mt-6",
+      delay: 0.56,
+      sway: -1.7,
+      swayDuration: 5.0,
     },
   ];
 
@@ -226,8 +234,8 @@ export function Countdown() {
             </div>
           </motion.div>
 
-          {/* 4 Glassmorphism Luxury Chronograph Cards */}
-          <div className="mt-8 grid w-full max-w-3xl grid-cols-4 gap-2 sm:gap-4 md:gap-6">
+          {/* 4 Glassmorphism Luxury Hanging Chronograph Cards */}
+          <div className="mt-8 grid w-full max-w-3xl grid-cols-4 items-start gap-2 sm:gap-4 md:gap-6">
             {gauges.map((item) => {
               const progress = Math.min(1, item.value / item.max);
               const dashOffset = circumference * (1 - progress);
@@ -243,62 +251,76 @@ export function Countdown() {
                     delay: item.delay,
                     ease: LUXURY_EASE,
                   }}
-                  whileHover={{ y: -4, transition: { duration: 0.3 } }}
-                  className={`group relative flex flex-col items-center justify-center rounded-2xl border border-[#D8C7A8]/80 bg-[#FAF6EE]/80 px-1.5 py-3 shadow-[0_12px_28px_rgba(62,46,34,0.1)] backdrop-blur-md sm:rounded-3xl sm:px-3 sm:py-4 md:px-4 md:py-5 ${item.staggerClass}`}
+                  className={`flex flex-col items-center ${item.staggerClass}`}
                 >
-                  <span className="mb-1.5 h-1.5 w-1.5 rounded-full border border-[#9C7E4F] bg-[#FAF6EE] sm:mb-2 sm:h-2 sm:w-2" />
+                  {/* ချိတ်ကြိုးတိုလေး */}
+                  <div className="h-3 w-[1px] bg-[#9C7E4F]/55 sm:h-4" />
 
-                  <div className="relative flex h-16 w-16 items-center justify-center sm:h-24 sm:w-24 md:h-28 md:w-28">
-                    <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120">
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r={radius}
-                        fill="none"
-                        stroke="#E6DBC4"
-                        strokeWidth="4.5"
-                      />
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="45"
-                        fill="none"
-                        stroke="#9C7E4F"
-                        strokeOpacity="0.35"
-                        strokeWidth="2"
-                        strokeDasharray="1.5 6.35"
-                      />
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r={radius}
-                        fill="none"
-                        stroke="#9C7E4F"
-                        strokeWidth="5"
-                        strokeLinecap="round"
-                        strokeDasharray={circumference}
-                        strokeDashoffset={dashOffset}
-                        className="transition-all duration-700 ease-out"
-                      />
-                    </svg>
+                  <motion.div
+                    animate={{ rotate: [item.sway, -item.sway, item.sway] }}
+                    transition={{
+                      duration: item.swayDuration,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    style={{ transformOrigin: "top center" }}
+                    whileHover={{ y: -4, transition: { duration: 0.3 } }}
+                    className="group relative flex w-full flex-col items-center justify-center rounded-2xl border border-[#D8C7A8]/80 bg-[#FAF6EE]/80 px-1.5 py-3 shadow-[0_12px_28px_rgba(62,46,34,0.1)] backdrop-blur-md sm:rounded-3xl sm:px-3 sm:py-4 md:px-4 md:py-5"
+                  >
+                    <span className="mb-1.5 h-1.5 w-1.5 rounded-full border border-[#9C7E4F] bg-[#FAF6EE] sm:mb-2 sm:h-2 sm:w-2" />
 
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="font-serif text-lg font-semibold leading-none tracking-tight text-[#3E2E22] sm:text-2xl md:text-3xl">
-                        {String(item.value).padStart(2, "0")}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily:
-                            "'Pinyon Script', 'Monsieur La Doulaise', cursive",
-                        }}
-                        className="mt-0.5 text-xs leading-none text-[#9C7E4F] sm:text-base md:text-lg"
-                      >
-                        {t(item.labelEn, item.labelMy)}
-                      </span>
+                    <div className="relative flex h-16 w-16 items-center justify-center sm:h-24 sm:w-24 md:h-28 md:w-28">
+                      <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120">
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r={radius}
+                          fill="none"
+                          stroke="#E6DBC4"
+                          strokeWidth="4.5"
+                        />
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r="45"
+                          fill="none"
+                          stroke="#9C7E4F"
+                          strokeOpacity="0.35"
+                          strokeWidth="2"
+                          strokeDasharray="1.5 6.35"
+                        />
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r={radius}
+                          fill="none"
+                          stroke="#9C7E4F"
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                          strokeDasharray={circumference}
+                          strokeDashoffset={dashOffset}
+                          className="transition-all duration-700 ease-out"
+                        />
+                      </svg>
+
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <span className="font-serif text-lg font-semibold leading-none tracking-tight text-[#3E2E22] sm:text-2xl md:text-3xl">
+                          {String(item.value).padStart(2, "0")}
+                        </span>
+                        <span
+                          style={{
+                            fontFamily:
+                              "'Pinyon Script', 'Monsieur La Doulaise', cursive",
+                          }}
+                          className="mt-0.5 text-xs leading-none text-[#9C7E4F] sm:text-base md:text-lg"
+                        >
+                          {t(item.labelEn, item.labelMy)}
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="mt-2 h-[1px] w-6 bg-[#C6A25A]/55 transition-all duration-300 group-hover:w-12 sm:mt-2.5 sm:w-8 md:w-10" />
+                    <div className="mt-2 h-[1px] w-6 bg-[#C6A25A]/55 transition-all duration-300 group-hover:w-12 sm:mt-2.5 sm:w-8 md:w-10" />
+                  </motion.div>
                 </motion.div>
               );
             })}
