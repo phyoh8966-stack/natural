@@ -12,7 +12,13 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
+export function LanguageProvider({
+  children,
+  showSwitcher = true,
+}: {
+  children: ReactNode;
+  showSwitcher?: boolean;
+}) {
   const [language, setLanguage] = useState<Language>("en");
   const value = useMemo(
     () => ({
@@ -27,18 +33,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return (
     <LanguageContext.Provider value={value}>
       {children}
-      <button
-        type="button"
-        className="language-toggle"
-        aria-label="Change language"
-        onClick={() => setLanguage(language === "en" ? "my" : "en")}
-      >
-        <span className={language === "my" ? "is-active burmese" : "burmese"}>
-          မြန်မာ
-        </span>
-        <span aria-hidden="true">|</span>
-        <span className={language === "en" ? "is-active" : ""}>EN</span>
-      </button>
+      {showSwitcher && (
+        <button
+          type="button"
+          className="language-toggle"
+          aria-label="Change language"
+          onClick={() => setLanguage(language === "en" ? "my" : "en")}
+        >
+          <span className={language === "my" ? "is-active burmese" : "burmese"}>
+            မြန်မာ
+          </span>
+          <span aria-hidden="true">|</span>
+          <span className={language === "en" ? "is-active" : ""}>EN</span>
+        </button>
+      )}
     </LanguageContext.Provider>
   );
 }

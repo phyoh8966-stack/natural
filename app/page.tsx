@@ -14,22 +14,37 @@ import { Venue } from "@/components/Venue";
 import { WeddingGift } from "@/components/WeddingGift";
 import { Footer } from "@/components/Footer";
 
-function InvitationExperience() {
-  const [opened, setOpened] = useState(false);
+function InvitationExperience({
+  opened,
+  canScroll,
+  onOpen,
+  onTextReady,
+}: {
+  opened: boolean;
+  canScroll: boolean;
+  onOpen: () => void;
+  onTextReady: () => void;
+}) {
   const { language } = useLanguage();
 
-  // hero.mp4 မပြီးမချင်း အောက်သို့ Scroll ဆွဲမရအောင် ထိန်းထားမည်
+  // စာသား animation တွေ မပြီးမချင်း အောက်သို့ Scroll ဆွဲမရအောင် (html + body နှစ်ခုလုံး) ထိန်းထားမည်
   useEffect(() => {
-    document.body.style.overflow = opened ? "" : "hidden";
-    return () => {
+    if (!canScroll) {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      document.body.style.touchAction = "none";
+    } else {
+      document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
-    };
-  }, [opened]);
+      document.body.style.touchAction = "";
+    }
 
-  const handleOpenInvitation = () => {
-    window.dispatchEvent(new Event("play-wedding-music"));
-    setOpened(true);
-  };
+    return () => {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      document.body.style.touchAction = "";
+    };
+  }, [canScroll]);
 
   return (
     <main lang={language === "my" ? "my" : "en"}>
@@ -37,8 +52,7 @@ function InvitationExperience() {
         @import url("https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&family=Pinyon+Script&display=swap");
       `}</style>
 
-      {/* hero.mp4 ကို Hero ထဲမှာပဲ ပြပြီး onEnded ဖြစ်မှ handleOpenInvitation ကို ခေါ်မည် */}
-      <Hero isRevealed={opened} onOpen={handleOpenInvitation} />
+      <Hero isRevealed={opened} onOpen={onOpen} onTextReady={onTextReady} />
 
       {opened && (
         <>
@@ -60,9 +74,22 @@ function InvitationExperience() {
 }
 
 export default function Home() {
+  const [opened, setOpened] = useState(false);
+  const [canScroll, setCanScroll] = useState(false);
+
+  const handleOpenInvitation = () => {
+    window.dispatchEvent(new Event("play-wedding-music"));
+    setOpened(true);
+  };
+
   return (
-    <LanguageProvider>
-      <InvitationExperience />
+    <LanguageProvider showSwitcher={opened}>
+      <InvitationExperience
+        opened={opened}
+        canScroll={canScroll}
+        onOpen={handleOpenInvitation}
+        onTextReady={() => setCanScroll(true)}
+      />
     </LanguageProvider>
   );
 }

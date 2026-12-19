@@ -7,11 +7,12 @@ import { useLanguage } from "./LanguageContext";
 interface HeroProps {
   isRevealed?: boolean;
   onOpen?: () => void;
+  onTextReady?: () => void;
 }
 
 const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Hero({ isRevealed = false, onOpen }: HeroProps) {
+export function Hero({ isRevealed = false, onOpen, onTextReady }: HeroProps) {
   const { language, t } = useLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -19,6 +20,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasEnded, setHasEnded] = useState(isRevealed);
   const hasOpenedRef = useRef(isRevealed);
+  const [showScroll, setShowScroll] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -26,6 +28,17 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // စာသား animation အားလုံး ပြီးသွားမှ Scroll ဖွင့်ပေးမည်
+  useEffect(() => {
+    if (!hasEnded) return;
+    const scrollTimer = setTimeout(() => {
+      setShowScroll(true);
+      if (onTextReady) onTextReady();
+    }, 4800); // စာသားအားလုံးပေါ်ပြီးချိန် (~4.8s)
+
+    return () => clearTimeout(scrollTimer);
+  }, [hasEnded, onTextReady]);
 
   const finishIntro = () => {
     if (hasOpenedRef.current) return;
@@ -81,7 +94,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         !isPlaying && !hasEnded ? "cursor-pointer" : ""
       }`}
     >
-      {/* 1. Background video (muted) */}
+      {/* 1. Background video (muted, scaled slightly to crop out bottom-right logo) */}
       <video
         key={videoSrc}
         ref={videoRef}
@@ -90,7 +103,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         playsInline
         preload="auto"
         onEnded={finishIntro}
-        className="absolute inset-0 z-0 h-full w-full object-cover object-center"
+        className="absolute inset-0 z-0 h-full w-full scale-[1.08] object-cover object-center"
       />
 
       {/* 2. Clean closed-envelope cover shown before tapping (Desktop only) */}
@@ -98,7 +111,7 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         <img
           src={coverSrc}
           alt="Wedding Invitation Envelope"
-          className="absolute inset-0 z-[1] h-full w-full object-cover object-center"
+          className="absolute inset-0 z-[1] h-full w-full scale-[1.08] object-cover object-center"
         />
       )}
 
@@ -203,18 +216,18 @@ export function Hero({ isRevealed = false, onOpen }: HeroProps) {
         </button>
       )}
 
-      {/* 6. SCROLL cue */}
-      {hasEnded && (
+      {/* 6. SCROLL cue (စာသားအားလုံးပေါ်ပြီးမှ ပြမည်) */}
+      {showScroll && (
         <motion.a
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: [0, 5, 0] }}
           transition={{
-            opacity: { duration: 0.9, delay: 4.3 },
+            opacity: { duration: 0.8 },
             y: {
               duration: 2.2,
               repeat: Infinity,
               ease: "easeInOut",
-              delay: 5.2,
+              delay: 0.8,
             },
           }}
           href="#countdown"
