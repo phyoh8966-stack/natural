@@ -94,7 +94,7 @@ export function Hero({ isRevealed = false, onOpen, onTextReady }: HeroProps) {
         !isPlaying && !hasEnded ? "cursor-pointer" : ""
       }`}
     >
-      {/* 1. Background video (muted, scaled slightly to crop out bottom-right logo) */}
+      {/* 1. Background video (ဖုန်းမှာ logo လုံးဝမပေါ်အောင် scale-[1.18] တိုးထားပါသည်) */}
       <video
         key={videoSrc}
         ref={videoRef}
@@ -103,7 +103,7 @@ export function Hero({ isRevealed = false, onOpen, onTextReady }: HeroProps) {
         playsInline
         preload="auto"
         onEnded={finishIntro}
-        className="absolute inset-0 z-0 h-full w-full scale-[1.08] object-cover object-center"
+        className="absolute inset-0 z-0 h-full w-full scale-[1.18] object-cover object-center md:scale-[1.10]"
       />
 
       {/* 2. Clean closed-envelope cover shown before tapping (Desktop only) */}
@@ -111,7 +111,7 @@ export function Hero({ isRevealed = false, onOpen, onTextReady }: HeroProps) {
         <img
           src={coverSrc}
           alt="Wedding Invitation Envelope"
-          className="absolute inset-0 z-[1] h-full w-full scale-[1.08] object-cover object-center"
+          className="absolute inset-0 z-[1] h-full w-full scale-[1.10] object-cover object-center"
         />
       )}
 
